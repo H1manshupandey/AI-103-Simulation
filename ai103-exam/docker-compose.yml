@@ -1,0 +1,16 @@
+version: "3.9"
+
+services:
+  exam:
+    build: .
+    ports:
+      - "5000:5000"
+    environment:
+      - SECRET_KEY=ai103-exam-dev-secret
+      - FLASK_ENV=development
+    volumes:
+      # Hot-reload: mount source so edits reflect without rebuild
+      - ./app.py:/app/app.py
+      - ./templates:/app/templates
+      - ./data:/app/data
+    restart: unless-stopped

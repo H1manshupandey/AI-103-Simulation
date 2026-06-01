@@ -1,0 +1,932 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI-103 Practice Exam</title>
+<style>
+/* ── CSS Variables ───────────────────────────────────────── */
+:root {
+  --ms-blue:#0078d4; --ms-blue-dark:#005a9e; --ms-blue-light:#deecf9;
+  --ms-green:#107c10; --ms-green-light:#dff6dd;
+  --ms-red:#d13438;   --ms-red-light:#fde7e9;
+  --ms-orange:#e06c00; --ms-orange-light:#fff4ce;
+  --ms-purple:#5c2d91;
+  --ms-gray-50:#faf9f8; --ms-gray-100:#f3f2f1; --ms-gray-200:#edebe9;
+  --ms-gray-300:#d2d0ce; --ms-gray-600:#605e5c; --ms-gray-800:#323130;
+  --ms-gray-900:#201f1e; --ms-white:#ffffff;
+  --shadow-sm:0 1.6px 3.6px rgba(0,0,0,.08),0 .3px .9px rgba(0,0,0,.06);
+  --shadow-md:0 3.2px 7.2px rgba(0,0,0,.12),0 .6px 1.8px rgba(0,0,0,.08);
+  --shadow-lg:0 6.4px 14.4px rgba(0,0,0,.13),0 1.2px 3.6px rgba(0,0,0,.1);
+  --r:4px; --r-lg:8px;
+  --font:"Segoe UI",system-ui,sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);background:var(--ms-gray-100);color:var(--ms-gray-900);min-height:100vh}
+button{font-family:var(--font);cursor:pointer;border:none;outline:none}
+
+/* ── Top Nav ─────────────────────────────────────────────── */
+.top-nav{background:var(--ms-blue);color:#fff;display:flex;align-items:center;
+  gap:12px;padding:0 20px;height:48px;position:sticky;top:0;z-index:100}
+.top-nav .logo{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600}
+.top-nav .logo svg{width:20px;height:20px;fill:#fff}
+.top-nav .title{font-size:13px;opacity:.9}
+.top-nav .spacer{flex:1}
+.timer-badge{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);
+  border-radius:var(--r);padding:3px 12px;font-size:13px;font-weight:600;
+  font-variant-numeric:tabular-nums;letter-spacing:.5px}
+.timer-badge.warning{background:rgba(220,50,0,.35);border-color:#ff8c00;
+  animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.6}}
+
+/* ── Screens ─────────────────────────────────────────────── */
+.screen{display:none;flex:1;flex-direction:column}
+.screen.active{display:flex}
+#app{display:flex;flex-direction:column;min-height:100vh}
+
+/* ══ HOME ════════════════════════════════════════════════════ */
+.home-hero{background:linear-gradient(135deg,#0078d4 0%,#005a9e 60%,#003a6c 100%);
+  color:#fff;padding:56px 32px 44px;text-align:center}
+.home-hero .badge{display:inline-flex;align-items:center;gap:6px;
+  background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);
+  border-radius:20px;padding:3px 14px;font-size:11px;font-weight:600;
+  text-transform:uppercase;letter-spacing:1px;margin-bottom:20px}
+.home-hero h1{font-size:30px;font-weight:300;margin-bottom:6px}
+.home-hero h1 strong{font-weight:700}
+.home-hero p{font-size:14px;opacity:.85;max-width:500px;margin:0 auto 28px}
+.home-stats{display:flex;justify-content:center;gap:32px;flex-wrap:wrap}
+.home-stats .stat .num{font-size:26px;font-weight:700}
+.home-stats .stat .lbl{font-size:10px;opacity:.7;text-transform:uppercase;letter-spacing:.5px}
+
+.modules-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));
+  gap:16px;padding:28px;max-width:880px;margin:0 auto;width:100%}
+.module-card{background:#fff;border-radius:var(--r-lg);box-shadow:var(--shadow-sm);
+  border:1px solid var(--ms-gray-200);overflow:hidden;
+  transition:box-shadow .2s,transform .2s;cursor:pointer}
+.module-card:hover{box-shadow:var(--shadow-lg);transform:translateY(-2px)}
+.module-card-header{background:linear-gradient(135deg,var(--ms-blue),var(--ms-blue-dark));
+  color:#fff;padding:22px;display:flex;align-items:flex-start;gap:14px}
+.module-card-header .icon{font-size:30px;line-height:1}
+.module-card-header h2{font-size:16px;font-weight:600;margin-bottom:4px}
+.module-card-header p{font-size:12px;opacity:.85}
+.module-card-body{padding:18px}
+.module-meta{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+.meta-chip{background:var(--ms-gray-100);border-radius:20px;padding:2px 10px;
+  font-size:11px;color:var(--ms-gray-600)}
+.btn-start{width:100%;background:var(--ms-blue);color:#fff;border-radius:var(--r);
+  padding:9px 0;font-size:14px;font-weight:600;transition:background .15s}
+.btn-start:hover{background:var(--ms-blue-dark)}
+
+/* ══ EXAM LAYOUT ═════════════════════════════════════════════ */
+.exam-layout{display:flex;flex:1;overflow:hidden;height:calc(100vh - 48px)}
+
+/* Sidebar */
+.exam-sidebar{width:216px;min-width:216px;background:#fff;
+  border-right:1px solid var(--ms-gray-200);display:flex;flex-direction:column;overflow-y:auto}
+.sidebar-header{padding:10px 14px;border-bottom:1px solid var(--ms-gray-200);
+  font-size:11px;font-weight:600;color:var(--ms-gray-600);text-transform:uppercase;letter-spacing:.5px}
+.question-nav{display:flex;flex-wrap:wrap;gap:3px;padding:10px}
+.qnav-btn{width:32px;height:32px;border-radius:var(--r);font-size:11px;font-weight:600;
+  cursor:pointer;border:1px solid var(--ms-gray-300);background:#fff;
+  color:var(--ms-gray-800);transition:all .12s}
+.qnav-btn:hover{border-color:var(--ms-blue);color:var(--ms-blue)}
+.qnav-btn.current{background:var(--ms-blue);color:#fff;border-color:var(--ms-blue)}
+.qnav-btn.answered-correct{background:var(--ms-green);color:#fff;border-color:var(--ms-green)}
+.qnav-btn.answered-wrong{background:var(--ms-red);color:#fff;border-color:var(--ms-red)}
+.qnav-btn.answered-shown{background:var(--ms-orange);color:#fff;border-color:var(--ms-orange)}
+.sidebar-legend{padding:6px 12px 14px;font-size:11px;color:var(--ms-gray-600)}
+.legend-item{display:flex;align-items:center;gap:6px;margin-bottom:3px}
+.legend-dot{width:10px;height:10px;border-radius:2px;flex-shrink:0}
+
+/* Main exam area */
+.exam-main{flex:1;overflow-y:auto;padding:20px 28px}
+
+/* Progress bar */
+.progress-bar-wrap{background:var(--ms-gray-200);border-radius:4px;height:4px;
+  overflow:hidden;margin-bottom:18px}
+.progress-bar-fill{background:var(--ms-blue);height:100%;transition:width .3s}
+
+/* Question header */
+.question-header{display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.q-counter{font-size:13px;color:var(--ms-gray-600);font-weight:600}
+.q-pillar-badge{background:var(--ms-blue-light);color:var(--ms-blue);
+  border-radius:20px;padding:2px 10px;font-size:11px;font-weight:600}
+.q-style-badge{background:var(--ms-gray-100);color:var(--ms-gray-600);
+  border-radius:20px;padding:2px 10px;font-size:11px}
+
+/* Question card */
+.question-card{background:#fff;border-radius:var(--r-lg);box-shadow:var(--shadow-sm);
+  border:1px solid var(--ms-gray-200);padding:24px;margin-bottom:14px}
+
+/* Question text — prose part */
+.question-text{font-size:15px;line-height:1.7;color:var(--ms-gray-900)}
+
+/* Code block */
+.code-block{background:#1e1e1e;color:#d4d4d4;
+  font-family:'Cascadia Code','Fira Code',Consolas,monospace;
+  font-size:13px;line-height:1.65;border-radius:var(--r);
+  padding:14px 16px;margin:12px 0;overflow-x:auto;
+  border-left:3px solid var(--ms-blue);white-space:pre}
+/* BOX highlights inside code */
+.code-box{background:#0078d4;color:#fff;border-radius:3px;
+  padding:1px 6px;font-weight:700;font-style:normal}
+
+/* ── Options ─────────────────────────────────────────────── */
+.options-list{display:flex;flex-direction:column;gap:7px;margin-top:16px}
+.option-btn{display:flex;align-items:flex-start;gap:10px;background:#fff;
+  border:1.5px solid var(--ms-gray-300);border-radius:var(--r);
+  padding:11px 14px;text-align:left;font-size:14px;line-height:1.5;
+  color:var(--ms-gray-900);transition:all .12s;cursor:pointer;width:100%}
+.option-btn:hover:not(:disabled){border-color:var(--ms-blue);background:var(--ms-blue-light)}
+.option-btn .opt-key{font-weight:700;color:var(--ms-blue);min-width:20px;
+  font-size:14px;line-height:1.5;flex-shrink:0}
+.option-btn.selected{border-color:var(--ms-blue);background:var(--ms-blue-light)}
+.option-btn.correct{border-color:var(--ms-green);background:var(--ms-green-light)}
+.option-btn.correct .opt-key{color:var(--ms-green)}
+.option-btn.wrong{border-color:var(--ms-red);background:var(--ms-red-light)}
+.option-btn.wrong .opt-key{color:var(--ms-red)}
+.option-btn.correct-reveal{border-color:var(--ms-orange);background:var(--ms-orange-light)}
+.option-btn.correct-reveal .opt-key{color:var(--ms-orange)}
+.option-btn:disabled{cursor:default}
+
+/* Multi-select hint */
+.multi-hint{font-size:12px;color:var(--ms-blue);
+  display:flex;align-items:center;gap:5px;margin-top:6px;font-weight:600}
+
+/* ── Style E: Matching layout ────────────────────────────── */
+.matching-instruction{font-size:13px;color:var(--ms-gray-600);
+  margin-bottom:10px;font-style:italic}
+/* Layers are shown as the question, options are the answer pool */
+.layer-row{display:flex;align-items:stretch;gap:10px;margin-bottom:8px}
+.layer-label{background:var(--ms-purple);color:#fff;border-radius:var(--r);
+  padding:8px 12px;font-size:12px;font-weight:700;min-width:80px;
+  display:flex;align-items:center;flex-shrink:0}
+.layer-select{flex:1;border:1.5px solid var(--ms-gray-300);border-radius:var(--r);
+  padding:8px 10px;font-size:13px;font-family:var(--font);
+  background:#fff;color:var(--ms-gray-900);cursor:pointer}
+.layer-select:focus{outline:none;border-color:var(--ms-blue)}
+.layer-select.correct{border-color:var(--ms-green);background:var(--ms-green-light);color:var(--ms-green)}
+.layer-select.wrong{border-color:var(--ms-red);background:var(--ms-red-light);color:var(--ms-red)}
+.layer-select.correct-reveal{border-color:var(--ms-orange);background:var(--ms-orange-light)}
+.layer-select:disabled{cursor:default;opacity:1}
+
+/* ── Style C: Code Fill-In answer display ────────────────── */
+.box-answer-grid{display:flex;flex-direction:column;gap:6px;margin-top:14px}
+.box-answer-row{display:flex;align-items:center;gap:10px;
+  background:var(--ms-gray-100);border-radius:var(--r);padding:8px 12px}
+.box-answer-row .bkey{font-family:Consolas,monospace;font-weight:700;
+  color:var(--ms-blue);min-width:80px;font-size:13px}
+.box-answer-row .bval{font-family:Consolas,monospace;font-size:13px;color:var(--ms-gray-800)}
+
+/* ── Style D: Ordering ───────────────────────────────────── */
+.ordering-hint{font-size:12px;color:var(--ms-gray-600);margin-top:6px;font-style:italic}
+
+/* ── Action buttons ──────────────────────────────────────── */
+.action-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;align-items:center}
+.btn{border-radius:var(--r);padding:8px 18px;font-size:13px;font-weight:600;
+  transition:all .12s;display:flex;align-items:center;gap:5px}
+.btn-primary{background:var(--ms-blue);color:#fff}
+.btn-primary:hover{background:var(--ms-blue-dark)}
+.btn-secondary{background:#fff;color:var(--ms-blue);border:1.5px solid var(--ms-blue)}
+.btn-secondary:hover{background:var(--ms-blue-light)}
+.btn-outline{background:#fff;color:var(--ms-gray-600);border:1.5px solid var(--ms-gray-300)}
+.btn-outline:hover{border-color:var(--ms-gray-600);color:var(--ms-gray-800)}
+.btn-danger{background:var(--ms-red);color:#fff}
+.btn-danger:hover{background:#a52020}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+
+/* ── Answer panel ────────────────────────────────────────── */
+.answer-panel{background:#fff;border-radius:var(--r-lg);
+  border:1.5px solid var(--ms-gray-200);padding:18px;margin-top:10px;display:none}
+.answer-panel.show{display:block}
+.verdict{display:flex;align-items:center;gap:7px;font-size:15px;font-weight:600;margin-bottom:10px}
+.verdict-correct{color:var(--ms-green)} .verdict-wrong{color:var(--ms-red)}
+.verdict-reveal{color:var(--ms-orange)}
+.correct-ans-box{background:var(--ms-green-light);border-left:3px solid var(--ms-green);
+  padding:8px 12px;border-radius:0 var(--r) var(--r) 0;
+  font-size:13px;margin-bottom:10px;line-height:1.6}
+.correct-ans-box.reveal{background:var(--ms-orange-light);border-color:var(--ms-orange)}
+.explanation-text{font-size:13px;line-height:1.75;color:var(--ms-gray-800)}
+
+/* ══ RESULTS ═════════════════════════════════════════════════ */
+.results-wrap{max-width:780px;margin:0 auto;padding:28px}
+.results-hero{border-radius:var(--r-lg);color:#fff;padding:36px;text-align:center;margin-bottom:20px}
+.results-hero.passed{background:linear-gradient(135deg,#107c10,#0b5a0b)}
+.results-hero.failed{background:linear-gradient(135deg,#d13438,#9e2225)}
+.verdict-big{font-size:44px;font-weight:700;margin-bottom:4px}
+.verdict-sub{font-size:15px;opacity:.85;margin-bottom:20px}
+.score-display{font-size:60px;font-weight:300;line-height:1;margin-bottom:6px}
+.score-label{font-size:13px;opacity:.7}
+.result-chips{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;margin-top:20px}
+.result-chip{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);
+  border-radius:var(--r);padding:7px 16px;text-align:center}
+.result-chip .cv{font-size:20px;font-weight:700}
+.result-chip .cl{font-size:10px;opacity:.7;text-transform:uppercase;letter-spacing:.3px}
+
+.section-card{background:#fff;border-radius:var(--r-lg);box-shadow:var(--shadow-sm);
+  border:1px solid var(--ms-gray-200);margin-bottom:14px;overflow:hidden}
+.section-card-header{padding:13px 18px;border-bottom:1px solid var(--ms-gray-200);
+  font-size:13px;font-weight:600}
+.section-card-body{padding:14px 18px}
+
+.pillar-row{display:flex;align-items:center;gap:10px;margin-bottom:9px;flex-wrap:wrap}
+.pillar-row .pl-name{font-size:12px;min-width:200px;color:var(--ms-gray-800)}
+.pillar-row .pl-bar-bg{flex:1;background:var(--ms-gray-200);border-radius:4px;height:7px;
+  min-width:60px;overflow:hidden}
+.pillar-row .pl-bar-fill{height:100%;border-radius:4px;transition:width .5s}
+.pillar-row .pl-pct{font-size:12px;font-weight:600;min-width:90px;text-align:right}
+
+.review-table{width:100%;border-collapse:collapse;font-size:12px}
+.review-table th{background:var(--ms-gray-100);padding:7px 12px;text-align:left;
+  font-weight:600;color:var(--ms-gray-600);border-bottom:1px solid var(--ms-gray-200);
+  font-size:10px;text-transform:uppercase;letter-spacing:.3px}
+.review-table td{padding:7px 12px;border-bottom:1px solid var(--ms-gray-100);vertical-align:top}
+.review-table tr:last-child td{border-bottom:none}
+.tag{display:inline-block;border-radius:20px;padding:1px 8px;font-size:10px;font-weight:600}
+.tag.correct{background:var(--ms-green-light);color:var(--ms-green)}
+.tag.wrong{background:var(--ms-red-light);color:var(--ms-red)}
+.tag.skip{background:var(--ms-gray-100);color:var(--ms-gray-600)}
+.tag.reveal{background:var(--ms-orange-light);color:var(--ms-orange)}
+
+/* ── Loading / Modal / Toast ─────────────────────────────── */
+.loading-overlay{position:fixed;inset:0;background:rgba(255,255,255,.88);
+  display:none;align-items:center;justify-content:center;z-index:200;flex-direction:column;gap:10px}
+.loading-overlay.show{display:flex}
+.spinner{width:28px;height:28px;border:3px solid var(--ms-gray-200);
+  border-top-color:var(--ms-blue);border-radius:50%;animation:spin .65s linear infinite}
+@keyframes spin{100%{transform:rotate(360deg)}}
+.modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.38);z-index:150;
+  display:none;align-items:center;justify-content:center}
+.modal-backdrop.show{display:flex}
+.modal{background:#fff;border-radius:var(--r-lg);box-shadow:var(--shadow-lg);
+  padding:24px;max-width:400px;width:90%}
+.modal h3{font-size:17px;margin-bottom:6px}
+.modal p{font-size:13px;color:var(--ms-gray-600);margin-bottom:18px;line-height:1.6}
+.modal-actions{display:flex;gap:8px;justify-content:flex-end}
+.toast{position:fixed;bottom:20px;right:20px;z-index:300;background:var(--ms-gray-800);
+  color:#fff;border-radius:var(--r);padding:9px 16px;font-size:13px;
+  box-shadow:var(--shadow-lg);transform:translateY(70px);opacity:0;
+  transition:all .3s;pointer-events:none;max-width:300px}
+.toast.show{transform:translateY(0);opacity:1}
+
+@media(max-width:768px){
+  .exam-sidebar{display:none}
+  .exam-main{padding:14px}
+  .results-wrap{padding:14px}
+}
+</style>
+</head>
+<body>
+<div id="app">
+
+<nav class="top-nav">
+  <div class="logo">
+    <svg viewBox="0 0 23 23"><path d="M1 1h10v10H1zm11 0h10v10H12zM1 12h10v10H1zm11 0h10v10H12z"/></svg>
+    Microsoft
+  </div>
+  <span class="title">AI-103: Azure AI Engineer Associate — Practice Exam</span>
+  <div class="spacer"></div>
+  <div id="timer-badge" class="timer-badge" style="display:none">⏱ <span id="timer-display">90:00</span></div>
+</nav>
+
+<!-- HOME -->
+<div id="screen-home" class="screen active">
+  <div class="home-hero">
+    <div class="badge">✦ AI-103 Practice</div>
+    <h1>Azure AI Engineer Associate<br><strong>Practice Exam</strong></h1>
+    <p>Prepare for Microsoft Certification AI-103 with exam-style questions across all five knowledge pillars.</p>
+    <div class="home-stats">
+      <div class="stat"><div class="num" id="stat-total">—</div><div class="lbl">Questions</div></div>
+      <div class="stat"><div class="num">5</div><div class="lbl">Pillars</div></div>
+      <div class="stat"><div class="num">5</div><div class="lbl">Question Types</div></div>
+    </div>
+  </div>
+  <div class="modules-grid" id="modules-grid"></div>
+</div>
+
+<!-- EXAM -->
+<div id="screen-exam" class="screen">
+  <div class="exam-layout">
+    <aside class="exam-sidebar">
+      <div class="sidebar-header">Questions</div>
+      <div class="question-nav" id="question-nav"></div>
+      <div class="sidebar-legend">
+        <div class="legend-item"><div class="legend-dot" style="background:var(--ms-green)"></div> Correct</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--ms-red)"></div> Wrong</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--ms-orange)"></div> Revealed</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--ms-gray-300)"></div> Unanswered</div>
+      </div>
+    </aside>
+    <main class="exam-main" id="exam-main">
+      <div class="progress-bar-wrap"><div class="progress-bar-fill" id="progress-bar"></div></div>
+      <div id="question-area"></div>
+    </main>
+  </div>
+</div>
+
+<!-- RESULTS -->
+<div id="screen-results" class="screen">
+  <div class="results-wrap" id="results-container"></div>
+</div>
+
+</div><!-- #app -->
+
+<div class="loading-overlay" id="loading">
+  <div class="spinner"></div>
+  <span style="color:var(--ms-gray-600);font-size:13px">Loading…</span>
+</div>
+
+<div class="modal-backdrop" id="modal-end">
+  <div class="modal">
+    <h3>End Exam?</h3>
+    <p>You still have unanswered questions. Are you sure you want to submit and see your results?</p>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-danger" onclick="confirmEnd()">Submit Exam</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ══════════════════════════════════════════════════════════
+//  State
+// ══════════════════════════════════════════════════════════
+const state = {
+  module: null, totalQuestions: 0, currentIdx: 0,
+  answers: {}, questionCache: {},
+  timer: null, secondsLeft: 0,
+  marksPerQ: 0, totalMarks: 0, passMark: 0,
+  pendingMulti: new Set(),
+  pendingMatch: {},   // layerIdx → selected value (Style E)
+};
+
+// ══════════════════════════════════════════════════════════
+//  Utilities
+// ══════════════════════════════════════════════════════════
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + id).classList.add('active');
+}
+function showLoading(v) { document.getElementById('loading').classList.toggle('show', v); }
+function showToast(msg, dur=2500) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), dur);
+}
+function closeModal() { document.getElementById('modal-end').classList.remove('show'); }
+async function apiFetch(url, opts={}) {
+  const res = await fetch(url, opts);
+  if (!res.ok) throw new Error(await res.text());
+  return res.json();
+}
+function esc(str) {
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ══════════════════════════════════════════════════════════
+//  HOME
+// ══════════════════════════════════════════════════════════
+async function loadHome() {
+  const [stats, modules] = await Promise.all([apiFetch('/api/stats'), apiFetch('/api/modules')]);
+  document.getElementById('stat-total').textContent = stats.total;
+  document.getElementById('modules-grid').innerHTML = modules.map(m => `
+    <div class="module-card" onclick="startModule('${m.id}')">
+      <div class="module-card-header">
+        <div class="icon">${m.icon}</div>
+        <div><h2>${m.name}</h2><p>${m.description}</p></div>
+      </div>
+      <div class="module-card-body">
+        <div class="module-meta">
+          <span class="meta-chip">📋 ${m.question_count} Questions</span>
+          ${m.total_marks ? `<span class="meta-chip">⚖️ ${m.total_marks} Marks</span>` : ''}
+          ${m.pass_mark   ? `<span class="meta-chip">🎯 Pass: ${m.pass_mark}</span>` : ''}
+          ${m.timed ? `<span class="meta-chip">⏱ ${m.duration_minutes} min</span>` : '<span class="meta-chip">∞ No time limit</span>'}
+        </div>
+        <button class="btn-start">Start ${m.name.split('—')[0].trim()} →</button>
+      </div>
+    </div>`).join('');
+}
+
+// ══════════════════════════════════════════════════════════
+//  START MODULE
+// ══════════════════════════════════════════════════════════
+async function startModule(moduleId) {
+  showLoading(true);
+  try {
+    const data = await apiFetch(`/api/start/${moduleId}`, {method:'POST'});
+    Object.assign(state, {
+      module: data.module, totalQuestions: data.total_questions,
+      marksPerQ: data.marks_per_question, totalMarks: data.total_marks,
+      passMark: data.pass_mark, currentIdx: 0,
+      answers: {}, questionCache: {}, pendingMulti: new Set(), pendingMatch: {}
+    });
+    buildQuestionNav();
+    showScreen('exam');
+    if (data.module.timed && data.duration_minutes) {
+      state.secondsLeft = data.duration_minutes * 60;
+      startTimer();
+    } else {
+      document.getElementById('timer-badge').style.display = 'none';
+    }
+    await loadQuestion(0);
+  } finally { showLoading(false); }
+}
+
+// ══════════════════════════════════════════════════════════
+//  TIMER
+// ══════════════════════════════════════════════════════════
+function startTimer() {
+  clearInterval(state.timer);
+  document.getElementById('timer-badge').style.display = '';
+  updateTimerDisplay();
+  state.timer = setInterval(() => {
+    state.secondsLeft--;
+    updateTimerDisplay();
+    if (state.secondsLeft <= 0) {
+      clearInterval(state.timer);
+      showToast('⏰ Time is up! Submitting exam…', 3000);
+      setTimeout(showResults, 2000);
+    }
+  }, 1000);
+}
+function updateTimerDisplay() {
+  const m = Math.floor(state.secondsLeft / 60), s = state.secondsLeft % 60;
+  document.getElementById('timer-display').textContent =
+    `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+  document.getElementById('timer-badge').classList.toggle('warning', state.secondsLeft < 300);
+}
+
+// ══════════════════════════════════════════════════════════
+//  QUESTION NAV
+// ══════════════════════════════════════════════════════════
+function buildQuestionNav() {
+  const nav = document.getElementById('question-nav');
+  nav.innerHTML = '';
+  for (let i = 0; i < state.totalQuestions; i++) {
+    const btn = document.createElement('button');
+    btn.className = 'qnav-btn'; btn.textContent = i + 1;
+    btn.dataset.idx = i; btn.onclick = () => navigateTo(i);
+    nav.appendChild(btn);
+  }
+}
+function updateNavBtn(idx) {
+  const btn = document.querySelector(`.qnav-btn[data-idx="${idx}"]`);
+  if (!btn) return;
+  btn.className = 'qnav-btn';
+  if (idx === state.currentIdx) btn.classList.add('current');
+  const a = state.answers[idx];
+  if (a) btn.classList.add(a.shown ? 'answered-shown' : a.is_correct ? 'answered-correct' : 'answered-wrong');
+}
+function refreshAllNavBtns() { for (let i = 0; i < state.totalQuestions; i++) updateNavBtn(i); }
+
+// ══════════════════════════════════════════════════════════
+//  LOAD QUESTION
+// ══════════════════════════════════════════════════════════
+async function loadQuestion(idx) {
+  state.currentIdx = idx;
+  state.pendingMulti = new Set();
+  state.pendingMatch = {};
+  refreshAllNavBtns();
+  updateProgress();
+  let q = state.questionCache[idx];
+  if (!q) { q = await apiFetch(`/api/question/${idx}`); state.questionCache[idx] = q; }
+  renderQuestion(q);
+}
+function updateProgress() {
+  document.getElementById('progress-bar').style.width = (state.currentIdx / state.totalQuestions * 100) + '%';
+}
+
+// ══════════════════════════════════════════════════════════
+//  FORMAT QUESTION TEXT
+//  Splits prose + code blocks, highlights [BOX N] tokens
+// ══════════════════════════════════════════════════════════
+function formatQuestionText(text) {
+  // Split on real newlines (already decoded by Python)
+  const lines = text.split('\n');
+  const codePatterns = [
+    /^\s*(from |import |def |class |if |for |while |return |print|const |let |var |await |async )/,
+    /\[BOX\s*\d+\]/,
+    /^\s{2,}\S/,   // indented lines
+  ];
+  const isCode = l => codePatterns.some(p => p.test(l));
+
+  let parts = [];
+  let codeBuf = [];
+  let inCode = false;
+
+  const flushCode = () => {
+    if (!codeBuf.length) return;
+    // Highlight [BOX N] tokens inside code
+    const raw = codeBuf.join('\n');
+    const highlighted = esc(raw).replace(
+      /\[BOX\s*(\d+)\]/g,
+      '<em class="code-box">[BOX $1]</em>'
+    );
+    parts.push(`<div class="code-block">${highlighted}</div>`);
+    codeBuf = []; inCode = false;
+  };
+
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    if (isCode(line)) {
+      inCode = true;
+      codeBuf.push(line);
+    } else if (inCode && line.trim() === '') {
+      codeBuf.push(line); // blank line inside code block
+    } else {
+      if (inCode) flushCode();
+      if (line.trim()) parts.push(`<p style="margin-bottom:6px">${esc(line)}</p>`);
+    }
+  }
+  if (inCode) flushCode();
+  return parts.join('');
+}
+
+// ══════════════════════════════════════════════════════════
+//  RENDER QUESTION
+// ══════════════════════════════════════════════════════════
+function renderQuestion(q) {
+  const area   = document.getElementById('question-area');
+  const ans    = state.answers[state.currentIdx];
+  const qText  = formatQuestionText(q.question);
+
+  let optionsHtml = '';
+  let hintHtml    = '';
+
+  // ── Style E: Matching ───────────────────────────────────
+  if (q.type === 'matching') {
+    optionsHtml = renderMatching(q, ans);
+    hintHtml = ans ? '' : `<div class="matching-instruction">Select the correct match for each layer, then click <strong>Submit Matches</strong>.</div>`;
+
+  // ── Style D: Ordering ───────────────────────────────────
+  } else if (q.type === 'ordering') {
+    optionsHtml = renderOrdering(q, ans);
+    hintHtml = ans ? '' : `<div class="ordering-hint">Select the correct order (as shown by the arrows in the answer). Click the option that represents the CORRECT sequence.</div>`;
+
+  // ── Style C: Code Fill-In ───────────────────────────────
+  } else if (q.type === 'code_fill') {
+    optionsHtml = renderCodeFill(q, ans);
+    hintHtml = ans ? '' : `<div class="multi-hint">☑ Select the complete correct answer set (all boxes combined)</div>`;
+
+  // ── Style B: Multiple Response ──────────────────────────
+  } else if (q.type === 'multiple') {
+    const expectedCount = q.answered?.correct_answers?.length || 2;
+    hintHtml = ans ? '' : `<div class="multi-hint">☑ Select all correct answers, then click <strong>Submit Selection</strong></div>`;
+    optionsHtml = renderStandardOptions(q, ans);
+
+  // ── Style A: Single Choice ──────────────────────────────
+  } else {
+    optionsHtml = renderStandardOptions(q, ans);
+  }
+
+  // Answer panel
+  const ansPanel = ans ? buildAnswerPanel(q, ans) : `<div class="answer-panel" id="answer-panel"></div>`;
+
+  // Action buttons
+  const prevDisabled = state.currentIdx === 0 ? 'disabled' : '';
+  const isLast = state.currentIdx === state.totalQuestions - 1;
+
+  let actionBtns = `<button class="btn btn-outline" onclick="navigateTo(${state.currentIdx - 1})" ${prevDisabled}>← Prev</button>`;
+
+  if (!ans) {
+    if (q.type === 'multiple') {
+      actionBtns += `<button class="btn btn-primary" onclick="submitMulti()">Submit Selection</button>`;
+    } else if (q.type === 'matching') {
+      actionBtns += `<button class="btn btn-primary" onclick="submitMatch()">Submit Matches</button>`;
+    }
+    actionBtns += `<button class="btn btn-outline" onclick="doShowAnswer()">Show Answer</button>`;
+  }
+
+  actionBtns += `<button class="btn btn-primary" onclick="navigateTo(${state.currentIdx + 1})" ${isLast ? 'disabled' : ''}>${isLast ? 'Finish →' : 'Next →'}</button>`;
+  actionBtns += `<button class="btn btn-secondary" onclick="promptEnd()" style="margin-left:auto">End &amp; Results</button>`;
+
+  area.innerHTML = `
+    <div class="question-header">
+      <span class="q-counter">Question ${state.currentIdx + 1} of ${state.totalQuestions}</span>
+      <span class="q-pillar-badge">Pillar ${q.pillar}: ${esc(q.pillar_label)}</span>
+      <span class="q-style-badge">${esc(q.style_label)}</span>
+    </div>
+    <div class="question-card">
+      <div class="question-text">${qText}</div>
+      ${hintHtml}
+      <div class="options-list" id="options-list">${optionsHtml}</div>
+    </div>
+    ${ansPanel}
+    <div class="action-row">${actionBtns}</div>
+  `;
+}
+
+// ── Standard option buttons (Style A & B) ──────────────────
+function renderStandardOptions(q, ans) {
+  return q.options.map((opt) => {
+    let cls = 'option-btn';
+    let optKey = '', optText = opt;
+    const km = opt.match(/^([A-E])[.:]\s*/);
+    if (km) { optKey = km[1]; optText = opt.slice(km[0].length); }
+
+    if (ans) {
+      const isCorrect = ans.correct.some(c => c.trim().toUpperCase() === optKey.toUpperCase());
+      const isUser    = ans.user.some(u => u.trim().toUpperCase() === optKey.toUpperCase());
+      if (isCorrect && !ans.shown) cls += ' correct';
+      else if (isCorrect && ans.shown) cls += ' correct-reveal';
+      else if (isUser && !isCorrect) cls += ' wrong';
+    }
+
+    const isMulti = q.type === 'multiple';
+    const disabled = ans ? 'disabled' : '';
+    const keyHtml  = optKey ? `<span class="opt-key">${optKey}</span>` : '';
+    return `<button class="option-btn ${cls}" data-key="${esc(optKey)}"
+        onclick="handleOption(this,'${esc(optKey)}',${isMulti})" ${disabled}>
+      ${keyHtml}<span>${esc(optText)}</span></button>`;
+  }).join('');
+}
+
+// ── Code Fill-In (Style C): each option is a full answer set ─
+function renderCodeFill(q, ans) {
+  return q.options.map((opt, i) => {
+    let cls = 'option-btn';
+    if (ans) {
+      const normOpt = opt.trim();
+      const normAns = (ans.correct[0] || '').trim();
+      if (normOpt === normAns && !ans.shown) cls += ' correct';
+      else if (normOpt === normAns && ans.shown) cls += ' correct-reveal';
+      else if (ans.user.includes(opt) && normOpt !== normAns) cls += ' wrong';
+    }
+    const disabled = ans ? 'disabled' : '';
+    // Format BOX labels
+    const parts = opt.split('|').map(p => p.trim());
+    const formatted = parts.map(p => {
+      const m = p.match(/^(\[BOX \d+\]):\s*(.+)$/);
+      if (m) return `<span style="color:var(--ms-blue);font-weight:700">${esc(m[1])}</span>: <code style="background:var(--ms-gray-100);padding:1px 5px;border-radius:3px;font-size:13px">${esc(m[2])}</code>`;
+      return esc(p);
+    }).join(' &nbsp;|&nbsp; ');
+    return `<button class="option-btn ${cls}" data-key="${i}"
+        onclick="handleOption(this,'${esc(opt)}',false)" ${disabled}>
+      <span>${formatted}</span></button>`;
+  }).join('');
+}
+
+// ── Ordering (Style D) ──────────────────────────────────────
+function renderOrdering(q, ans) {
+  // The options ARE the steps to display. The correct answer is an arrow string.
+  // We render them as read-only info + a single "select the correct order" choice.
+  // Since there's only one correct sequence, we show the steps and let them pick
+  // from option variants if present — but most D questions just show the steps.
+  // For display: show numbered steps, and after answer show the correct arrow string.
+  const stepsHtml = q.options.map(opt => {
+    const nm = opt.match(/^(\d+)[.:]\s*/);
+    const num = nm ? nm[1] : '';
+    const txt = nm ? opt.slice(nm[0].length) : opt;
+    return `<div style="display:flex;gap:10px;align-items:flex-start;padding:9px 12px;
+        border:1px solid var(--ms-gray-200);border-radius:var(--r);margin-bottom:6px;background:#fff">
+      <span style="background:var(--ms-blue);color:#fff;border-radius:50%;width:22px;height:22px;
+        display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0">${esc(num)}</span>
+      <span style="font-size:13px;line-height:1.5">${esc(txt)}</span>
+    </div>`;
+  }).join('');
+
+  if (ans) return stepsHtml; // just show the steps after answering
+  return stepsHtml + `<button class="btn btn-primary" style="margin-top:8px" onclick="submitOrdering()">✓ Confirm This Order</button>`;
+}
+
+// ── Matching (Style E) ──────────────────────────────────────
+function renderMatching(q, ans) {
+  // Parse layers from question text: [Layer N] description
+  const layers = [];
+  const layerRe = /\[Layer\s*(\d+)\]\s*([^\[]+)/g;
+  let m;
+  while ((m = layerRe.exec(q.question)) !== null) {
+    layers.push({ num: m[1], label: m[2].trim() });
+  }
+  if (!layers.length) {
+    // Fallback: try "Layer N:" pattern
+    const lines = q.question.split('\n');
+    for (const line of lines) {
+      const lm = line.match(/\[?Layer\s*(\d+)\]?\s*[:\-–]\s*(.+)/i);
+      if (lm) layers.push({ num: lm[1], label: lm[2].trim() });
+    }
+  }
+
+  // Parse correct answer "Layer 1: X | Layer 2: Y | Layer 3: Z"
+  let correctMap = {};
+  if (ans) {
+    const raw = ans.correct[0] || '';
+    const pairs = raw.split('|');
+    pairs.forEach(p => {
+      const pm = p.trim().match(/Layer\s*(\d+):\s*(.+)/i);
+      if (pm) correctMap[pm[1]] = pm[2].trim();
+    });
+  }
+
+  return layers.map(layer => {
+    const userVal  = ans ? (state.pendingMatch[layer.num] || '') : '';
+    const corrVal  = correctMap[layer.num] || '';
+    let selCls = '';
+    if (ans) {
+      selCls = ans.shown ? 'correct-reveal' : (corrVal && userVal === corrVal ? 'correct' : (userVal ? 'wrong' : 'correct-reveal'));
+    }
+
+    const optionsHtml = q.options.map(o =>
+      `<option value="${esc(o)}" ${(ans && (userVal === o || corrVal === o)) ? 'selected' : ''}>${esc(o)}</option>`
+    ).join('');
+
+    const disabled = ans ? 'disabled' : '';
+    const onchange = ans ? '' : `onchange="state.pendingMatch['${layer.num}']=this.value"`;
+
+    return `<div class="layer-row">
+      <div class="layer-label">Layer ${esc(layer.num)}</div>
+      <div style="flex:1;display:flex;flex-direction:column;gap:3px">
+        <div style="font-size:12px;color:var(--ms-gray-600);padding:0 2px">${esc(layer.label)}</div>
+        <select class="layer-select ${selCls}" ${disabled} ${onchange}>
+          <option value="">— Select answer —</option>
+          ${optionsHtml}
+        </select>
+        ${ans && corrVal ? `<div style="font-size:11px;color:${ans.shown ? 'var(--ms-orange)' : 'var(--ms-green)'};padding:0 2px">✓ Correct: ${esc(corrVal)}</div>` : ''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ── Answer panel ────────────────────────────────────────────
+function buildAnswerPanel(q, ans) {
+  const verdict = ans.shown
+    ? `<span class="verdict-reveal">ℹ Answer Revealed</span>`
+    : ans.is_correct
+      ? `<span class="verdict-correct">✓ Correct!</span>`
+      : `<span class="verdict-wrong">✗ Incorrect</span>`;
+
+  // Format the correct answer nicely
+  let corrDisplay = esc(ans.correct_raw || ans.correct.join(', '));
+  if (q.type === 'code_fill' || q.type === 'matching') {
+    // "Layer 1: X | Layer 2: Y" or "[BOX 1]: X | [BOX 2]: Y"
+    const parts = (ans.correct_raw || ans.correct[0] || '').split('|').map(p => p.trim());
+    corrDisplay = parts.map(p => esc(p)).join('<br>');
+  }
+
+  const boxCls = ans.shown ? 'correct-ans-box reveal' : 'correct-ans-box';
+
+  return `<div class="answer-panel show" id="answer-panel">
+    <div class="verdict">${verdict}</div>
+    <div class="${boxCls}"><strong>Correct Answer:</strong><br>${corrDisplay}</div>
+    <div class="explanation-text">${esc(ans.explanation || '')}</div>
+  </div>`;
+}
+
+// ══════════════════════════════════════════════════════════
+//  HANDLE CLICKS / SUBMITS
+// ══════════════════════════════════════════════════════════
+function handleOption(btn, key, isMulti) {
+  if (state.answers[state.currentIdx]) return;
+  if (isMulti) {
+    if (state.pendingMulti.has(key)) { state.pendingMulti.delete(key); btn.classList.remove('selected'); }
+    else { state.pendingMulti.add(key); btn.classList.add('selected'); }
+  } else {
+    submitAnswer([key]);
+  }
+}
+
+async function submitMulti() {
+  if (!state.pendingMulti.size) { showToast('Select at least one option'); return; }
+  await submitAnswer(Array.from(state.pendingMulti));
+}
+
+async function submitMatch() {
+  const layers = Object.keys(state.pendingMatch);
+  if (!layers.length) { showToast('Please select a match for at least one layer'); return; }
+  // Build answer string "Layer 1: X | Layer 2: Y"
+  const ansStr = layers.map(n => `Layer ${n}: ${state.pendingMatch[n]}`).join(' | ');
+  await submitAnswer([ansStr]);
+}
+
+async function submitOrdering() {
+  // Style D: confirm the displayed order is correct
+  const q = state.questionCache[state.currentIdx];
+  const orderStr = q.options.map((_, i) => i + 1).join(' → ');
+  await submitAnswer([orderStr]);
+}
+
+async function submitAnswer(userAnswer) {
+  const idx = state.currentIdx;
+  const data = await apiFetch(`/api/answer/${idx}`, {
+    method: 'POST', headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({answer: userAnswer}),
+  });
+  state.answers[idx] = {
+    user: userAnswer, correct: data.correct_answers,
+    correct_raw: data.answer_raw,
+    is_correct: data.is_correct, explanation: data.explanation, shown: false,
+  };
+  const q = state.questionCache[idx];
+  if (q) q.answered = data;
+  updateNavBtn(idx);
+  renderQuestion(q || await apiFetch(`/api/question/${idx}`));
+}
+
+async function doShowAnswer() {
+  const idx = state.currentIdx;
+  const data = await apiFetch(`/api/show_answer/${idx}`);
+  state.answers[idx] = {
+    user: [], correct: data.correct_answers,
+    correct_raw: data.answer_raw,
+    is_correct: false, explanation: data.explanation, shown: true,
+  };
+  updateNavBtn(idx);
+  const q = state.questionCache[idx] || await apiFetch(`/api/question/${idx}`);
+  q.answered = data;
+  renderQuestion(q);
+}
+
+// ══════════════════════════════════════════════════════════
+//  NAVIGATION
+// ══════════════════════════════════════════════════════════
+async function navigateTo(idx) {
+  if (idx < 0 || idx >= state.totalQuestions) return;
+  showLoading(true);
+  try { await loadQuestion(idx); } finally { showLoading(false); }
+}
+function promptEnd() {
+  if (Object.keys(state.answers).length < state.totalQuestions)
+    document.getElementById('modal-end').classList.add('show');
+  else showResults();
+}
+function confirmEnd() { closeModal(); showResults(); }
+
+// ══════════════════════════════════════════════════════════
+//  RESULTS
+// ══════════════════════════════════════════════════════════
+async function showResults() {
+  clearInterval(state.timer);
+  document.getElementById('timer-badge').style.display = 'none';
+  showLoading(true);
+  try { const r = await apiFetch('/api/results'); renderResults(r); showScreen('results'); }
+  finally { showLoading(false); }
+}
+
+function renderResults(r) {
+  const passCls  = r.passed ? 'passed' : 'failed';
+  const passIcon = r.passed ? '✓ PASSED' : '✗ FAILED';
+
+  const pillarRows = Object.entries(r.pillar_stats).sort((a,b)=>a[0]-b[0]).map(([p, ps]) => {
+    const pct = ps.total ? Math.round(ps.correct / ps.total * 100) : 0;
+    const col = pct >= 70 ? 'var(--ms-green)' : pct >= 50 ? 'var(--ms-orange)' : 'var(--ms-red)';
+    return `<div class="pillar-row">
+      <span class="pl-name">Pillar ${p}: ${esc(ps.label)}</span>
+      <div class="pl-bar-bg"><div class="pl-bar-fill" style="width:${pct}%;background:${col}"></div></div>
+      <span class="pl-pct" style="color:${col}">${ps.correct}/${ps.total} (${pct}%)</span>
+    </div>`;
+  }).join('');
+
+  const reviewRows = r.questions.map((q, i) => {
+    const a = r.answers[String(i)];
+    let tag = '<span class="tag skip">Skipped</span>';
+    if (a) tag = a.shown
+      ? '<span class="tag reveal">Revealed</span>'
+      : a.is_correct
+        ? '<span class="tag correct">Correct</span>'
+        : '<span class="tag wrong">Wrong</span>';
+    return `<tr><td style="font-weight:600;color:var(--ms-gray-600)">${i+1}</td>
+      <td>${esc(q.question)}</td><td>${tag}</td></tr>`;
+  }).join('');
+
+  document.getElementById('results-container').innerHTML = `
+    <div class="results-hero ${passCls}">
+      <div class="verdict-big">${passIcon}</div>
+      <div class="verdict-sub">${esc(r.module.name)}</div>
+      <div class="score-display">${r.score}<span style="font-size:26px;opacity:.6"> / ${r.total_marks}</span></div>
+      <div class="score-label">${r.percentage}%${r.pass_mark ? ' · Pass mark: ' + r.pass_mark : ''}</div>
+      <div class="result-chips">
+        <div class="result-chip"><div class="cv">${r.correct}</div><div class="cl">Correct</div></div>
+        <div class="result-chip"><div class="cv">${r.answered - r.correct}</div><div class="cl">Wrong</div></div>
+        <div class="result-chip"><div class="cv">${r.total_questions - r.answered}</div><div class="cl">Skipped</div></div>
+        <div class="result-chip"><div class="cv">${r.elapsed}</div><div class="cl">Time</div></div>
+      </div>
+    </div>
+    <div class="section-card">
+      <div class="section-card-header">📊 Performance by Pillar</div>
+      <div class="section-card-body">${pillarRows}</div>
+    </div>
+    <div class="section-card">
+      <div class="section-card-header">📋 Question Review</div>
+      <div class="section-card-body" style="padding:0">
+        <table class="review-table">
+          <thead><tr><th>#</th><th>Question</th><th>Result</th></tr></thead>
+          <tbody>${reviewRows}</tbody>
+        </table>
+      </div>
+    </div>
+    <div style="display:flex;gap:10px;justify-content:center;padding:8px 0 36px">
+      <button class="btn btn-primary" onclick="location.reload()">🏠 Home</button>
+      <button class="btn btn-secondary" onclick="reviewExam()">📖 Review Answers</button>
+    </div>`;
+}
+
+async function reviewExam() { showScreen('exam'); await loadQuestion(0); }
+
+// ══════════════════════════════════════════════════════════
+loadHome();
+</script>
+</body>
+</html>
